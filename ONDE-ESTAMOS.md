@@ -33,6 +33,7 @@ ONDE ESTÁ CADA COISA
     iniciar.sh             sobe o servidor de desenvolvimento
     COMO-EXECUTAR.txt      comando para rodar, em texto simples
     docs/TAP-*.md          abertura do projeto, escopo "Terá / Não terá"
+    docs/HISTORIAS-DE-USUARIO.md  backlog: épicos, histórias e rastreabilidade
     docs/EAP-*.md          estrutura analítica, pacotes e responsáveis
     docs/DESIGN.md         decisões de produto e as regras que firmaram
     docs/TESTES-MANUAIS.md roteiro de 23 cenários

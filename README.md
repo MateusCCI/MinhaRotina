@@ -101,6 +101,7 @@ Duas decisões de modelagem que valem explicação:
 |---|---|
 | [`docs/MinhaRotina-PI.docx`](docs/MinhaRotina-PI.docx) | Relatório final do projeto |
 | [`docs/TAP-PI-Minha-Rotina.md`](docs/TAP-PI-Minha-Rotina.md) | Termo de abertura: objetivo, escopo, prazo e riscos |
+| [`docs/HISTORIAS-DE-USUARIO.md`](docs/HISTORIAS-DE-USUARIO.md) | Especificação: épicos, histórias, critérios de aceitação e matriz de rastreabilidade RF/CA-PI/cenários |
 | [`docs/EAP-MinhaRotina.md`](docs/EAP-MinhaRotina.md) | Estrutura analítica: entregas e responsáveis |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | Contrato visual: paleta, ícones, componentes |
 | [`docs/TESTES-MANUAIS.md`](docs/TESTES-MANUAIS.md) | 15 cenários de validação manual |
