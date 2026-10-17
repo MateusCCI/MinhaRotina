@@ -85,3 +85,45 @@ export const DUE_OPTIONS: { key: string; label: string; value: string | null }[]
   { key: 'tomorrow', label: 'Amanhã', value: addDays(1) },
   { key: 'week', label: '7 dias', value: addDays(7) },
 ];
+
+/** Rótulo curto de um dia: "Sáb 25/10". */
+export function shortDayLabel(date: Date): string {
+  const s = date.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+  // `weekday: 'short'` vem como "sáb." — tira o ponto para caber no chip.
+  return s.replace('.', '').replace(/^./, c => c.toUpperCase());
+}
+
+/**
+ * Os próximos `count` dias (a partir de amanhã), para a fileira de
+ * "Escolher data…". Presets em vez de campo de digitação: digitar é
+ * barreira de execução — mesma decisão dos presets de duração do Timer.
+ * Amanhã e 7 dias repetem os presets; é a mesma data, o chip ativo é
+ * equivalente nos dois lugares.
+ */
+export function upcomingDays(count = 30): { key: string; label: string; value: string }[] {
+  const days: { key: string; label: string; value: string }[] = [];
+  for (let i = 1; i <= count; i++) {
+    const d = new Date();
+    d.setDate(d.getDate() + i);
+    days.push({ key: `day-${i}`, label: shortDayLabel(d), value: toLocalDateString(d) });
+  }
+  return days;
+}
+
+/**
+ * Ordenação da lista por data — o espelho JS do `ORDER BY due_date IS NULL
+ * ASC, due_date ASC, created_at DESC` do banco: itens com data em sequência
+ * crescente (atrasada primeiro), itens sem data depois, recentes primeiro.
+ * A regra vive aqui para a tela e no SQL para o banco não discordarem
+ * (mesma lógica do limite de 3 em `limites.ts`: um lugar só).
+ */
+export function sortByDueDate<T extends { due_date?: string | null; created_at: string }>(items: T[]): T[] {
+  return [...items].sort((a, b) => {
+    const da = a.due_date ?? null;
+    const db = b.due_date ?? null;
+    if (da === null && db === null) return b.created_at.localeCompare(a.created_at);
+    if (da === null) return 1;
+    if (db === null) return -1;
+    return da.localeCompare(db);
+  });
+}

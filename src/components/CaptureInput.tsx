@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { View, TextInput, TouchableOpacity, StyleSheet, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { CATEGORIES, CATEGORY_COLORS, CATEGORY_TEXT, DUE_OPTIONS } from '../lib/date';
+import { CATEGORIES, CATEGORY_COLORS, CATEGORY_TEXT } from '../lib/date';
 import { accents, theme, cardShadow } from '../lib/theme';
 import { categoryIcon } from '../lib/icons';
+import DuePicker from './DuePicker';
 
 export interface CaptureMeta {
   dueDate?: string | null;
@@ -24,16 +25,15 @@ const INBOX = accents.inbox;
 export default function CaptureInput({ onCapture }: CaptureInputProps) {
   const [text, setText] = useState('');
   const [category, setCategory] = useState<string | null>(null);
-  const [dueKey, setDueKey] = useState<string>('none');
+  const [due, setDue] = useState<string | null>(null);
 
   const handleSubmit = (): void => {
     const trimmed = text.trim();
     if (!trimmed) return;
-    const option = DUE_OPTIONS.find(o => o.key === dueKey);
-    onCapture(trimmed, { dueDate: option?.value ?? null, category });
+    onCapture(trimmed, { dueDate: due, category });
     setText('');
     setCategory(null);
-    setDueKey('none');
+    setDue(null);
   };
 
   const canSubmit = !!text.trim();
@@ -78,24 +78,7 @@ export default function CaptureInput({ onCapture }: CaptureInputProps) {
         <Ionicons name="time-outline" size={14} color={theme.colors.textMuted} />
         <Text style={styles.optionsLabel}>Quando lembrar?</Text>
       </View>
-      <View style={styles.chips}>
-        {DUE_OPTIONS.map(opt => {
-          const active = dueKey === opt.key;
-          return (
-            <TouchableOpacity
-              key={opt.key}
-              style={[styles.chip, active && styles.chipActive]}
-              onPress={() => setDueKey(opt.key)}
-              accessibilityLabel={`Prazo: ${opt.label}`}
-              accessibilityState={{ selected: active }}
-            >
-              <Text style={[styles.chipText, active && styles.chipTextActive]}>
-                {opt.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+      <DuePicker value={due} onChange={setDue} />
 
       <View style={styles.optionsHead}>
         <Ionicons name="pricetags-outline" size={14} color={theme.colors.textMuted} />

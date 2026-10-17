@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import DatabaseSingleton from '../src/lib/database';
 import { InboxItem } from '../src/lib/types';
 import { setInboxCount } from '../src/lib/inboxCount';
+import { sortByDueDate } from '../src/lib/date';
 
 export function useInbox() {
   const [items, setItems] = useState<InboxItem[]>([]);
@@ -41,7 +42,10 @@ export function useInbox() {
         category: category ?? null,
         created_at: new Date().toISOString(),
       };
-      setItems(prev => [newItem, ...prev]);
+      // A lista é ordenada por data (regra do SQL): inserir "no topo"
+      // faria a tela mentir até o próximo fetch. Reordena com a mesma
+      // regra do banco.
+      setItems(prev => sortByDueDate([newItem, ...prev]));
       setIsEmpty(false);
     } catch (error) {
       console.error('Erro ao adicionar item:', error);
@@ -53,11 +57,15 @@ export function useInbox() {
     try {
       const db = await DatabaseSingleton.getInstance();
       await db.updateInboxItem(id, content, dueDate, category);
+      // Editar a data muda a posição na lista — reordena com a mesma
+      // regra do banco, senão o item salvo fica "fora do lugar" na tela.
       setItems(prev =>
-        prev.map(item =>
-          item.id === id
-            ? { ...item, content, due_date: dueDate ?? null, category: category ?? null }
-            : item
+        sortByDueDate(
+          prev.map(item =>
+            item.id === id
+              ? { ...item, content, due_date: dueDate ?? null, category: category ?? null }
+              : item
+          )
         )
       );
     } catch (error) {

@@ -22,9 +22,10 @@ import { InboxItem } from '../../src/lib/types';
 import { accents, statusColor, theme, cardShadow } from '../../src/lib/theme';
 import { notify } from '../../src/lib/notify';
 import { categoryIcon } from '../../src/lib/icons';
-import { CATEGORIES, CATEGORY_COLORS, CATEGORY_TEXT, DUE_OPTIONS } from '../../src/lib/date';
+import { CATEGORIES, CATEGORY_COLORS, CATEGORY_TEXT } from '../../src/lib/date';
 import { LIMITE_FOCO_DIA, LIMITE_LIMPEZA_INBOX } from '../../src/lib/limites';
 import LimiteFoco from '../../src/components/LimiteFoco';
+import DuePicker from '../../src/components/DuePicker';
 
 /**
  * O limite vem de `src/lib/limites.ts`, junto do `LIMITE_FOCO_DIA` que o
@@ -60,7 +61,10 @@ function todayLabel(date: Date): string {
 interface EditState {
   id: number;
   content: string;
-  dueKey: string;
+  /** Data ISO "YYYY-MM-DD" — a própria data, não uma chave de preset.
+   * Guardar a data direto é o que impede a edição de apagar prazos que
+   * não sejam um dos 4 presets (dia específico escolhido na fileira). */
+  due: string | null;
   category: string | null;
 }
 
@@ -193,11 +197,10 @@ export default function HojeScreen() {
   }, [addItem]);
 
   const openEdit = useCallback((item: InboxItem) => {
-    const opt = DUE_OPTIONS.find(o => o.value === (item.due_date ?? null));
     setEditing({
       id: item.id,
       content: item.content,
-      dueKey: opt ? opt.key : 'none',
+      due: item.due_date ?? null,
       category: item.category ?? null,
     });
   }, []);
@@ -205,8 +208,7 @@ export default function HojeScreen() {
   const handleSaveEdit = useCallback(async () => {
     if (!editing || !editing.content.trim()) return;
     try {
-      const option = DUE_OPTIONS.find(o => o.key === editing.dueKey);
-      await updateItem(editing.id, editing.content.trim(), option?.value ?? null, editing.category);
+      await updateItem(editing.id, editing.content.trim(), editing.due, editing.category);
       setEditing(null);
     } catch {
       notify('Ops', 'Não consegui salvar as alterações. Tente de novo.');
@@ -376,20 +378,10 @@ export default function HojeScreen() {
           />
 
           <Text style={styles.sheetLabel}>Quando lembrar?</Text>
-          <View style={styles.chips}>
-            {DUE_OPTIONS.map(opt => {
-              const active = editing?.dueKey === opt.key;
-              return (
-                <TouchableOpacity
-                  key={opt.key}
-                  style={[styles.chip, active && styles.chipActive]}
-                  onPress={() => setEditing(prev => (prev ? { ...prev, dueKey: opt.key } : prev))}
-                >
-                  <Text style={[styles.chipText, active && styles.chipTextActive]}>{opt.label}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+          <DuePicker
+            value={editing?.due ?? null}
+            onChange={due => setEditing(prev => (prev ? { ...prev, due } : prev))}
+          />
 
           <Text style={styles.sheetLabel}>É sobre o quê?</Text>
           <View style={styles.chips}>

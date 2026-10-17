@@ -36,7 +36,7 @@ ONDE ESTÁ CADA COISA
     docs/HISTORIAS-DE-USUARIO.md  backlog: épicos, histórias e rastreabilidade
     docs/EAP-*.md          estrutura analítica, pacotes e responsáveis
     docs/DESIGN.md         decisões de produto e as regras que firmaram
-    docs/TESTES-MANUAIS.md roteiro de 23 cenários
+    docs/TESTES-MANUAIS.md roteiro de 24 cenários
     docs/MinhaRotina-PI.docx   relatório final (19 páginas, ABNT)
 
     docs/interno/          NOTA: ignorado pelo GitHub

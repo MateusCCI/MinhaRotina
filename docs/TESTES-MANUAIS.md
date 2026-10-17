@@ -51,7 +51,10 @@ senha errada; depois com e-mail que não existe.
 ### 4 — Captura
 **Passos:** despejar 2 ideias — uma com prazo *Hoje* + categoria *Trabalho*,
 outra sem nada.
-**Esperado:** as duas aparecem **no topo** do Inbox, em faixas de uma linha só.
+**Esperado:** a ideia com prazo entra **no bloco de datadas**: o Inbox é
+sequência crescente por data (atrasada primeiro, futuras na ordem dos dias), e
+as ideias sem prazo ficam **abaixo**, na ordem em que chegaram — tudo em
+faixas de uma linha só.
 A primeira mostra o pill da categoria com o ícone dela (maleta, no azul) e, do
 prazo, **só o círculo com o glifo** (relógio, no âmbar) — a palavra fica no
 rótulo de acessibilidade, não na linha. A segunda fica só com o texto e o
@@ -224,6 +227,21 @@ conclusão dentro do app, que mostra o quanto do dia saiu e oferece a próxima
 prioridade. Teste também **pausar**: o aviso agendado é cancelado e nada
 dispara no fim. **Esta parte só dá para confirmar no aparelho**; no navegador
 não há notificação de sistema e o aviso vale só dentro do app.
+
+### 24 — Dia específico e sequência por data (16/10)
+**Passos:** na captura, tocar *Escolher data…* — abre a fileira dos próximos
+30 dias — e marcar um dia daqui a uma semana; guardar. Capturar outra ideia
+com um dia mais próximo (ex.: daqui a 3 dias). Pelo lápis → *Editar*, mudar
+só o texto e salvar. Depois tocar em *Sem prazo* e conferir a fileira.
+**Esperado:**
+- a ideia com o dia mais próximo fica **antes** na lista: o Inbox é
+  sequência crescente por data, atrasadas primeiro;
+- salvar a edição **não apaga a data** — a edição antiga convertia data fora
+  dos 4 presets em "sem prazo" ao salvar (regressão);
+- *Sem prazo* fecha a fileira de dias; tocar no dia já escolhido desmarca,
+  como os chips de categoria;
+- o chip *Escolher data…* mostra a data escolhida (ex.: 25/10) enquanto
+  houver uma, e as prioridades promovidas herdam a data na mesma ordem.
 
 ## Critério de aceite
 

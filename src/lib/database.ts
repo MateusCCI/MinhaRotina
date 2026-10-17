@@ -380,8 +380,13 @@ class DatabaseSingleton {
   async getInboxItems(): Promise<InboxItem[]> {
     const traceId = this.generateTraceId();
     try {
+      // Itens com data em sequência crescente (atrasada primeiro), itens
+      // sem data depois, recentes primeiro. O espelho JS de mesma regra é
+      // `sortByDueDate` em `date.ts` — a lista otimista do hook não pode
+      // discordar daqui (mesma lição da corrida do toggle).
       const result = await this.db!.getAllAsync<InboxItem>(
-        'SELECT * FROM inbox_items ORDER BY created_at DESC'
+        `SELECT * FROM inbox_items
+         ORDER BY due_date IS NULL ASC, due_date ASC, created_at DESC`
       );
       console.log(`[S1][TRACE:${traceId}] Inbox: ${result.length} itens`);
       return result;
@@ -439,7 +444,7 @@ class DatabaseSingleton {
         `SELECT id, inbox_id, content, due_date, category, created_at, checked
          FROM hoje_items
          WHERE created_at >= ? AND created_at < ?
-         ORDER BY created_at ASC`,
+         ORDER BY due_date IS NULL ASC, due_date ASC, created_at ASC`,
         [utcDayStart(), utcDayStart(1)]
       );
       const normalized = result.map(row => ({

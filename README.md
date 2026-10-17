@@ -59,7 +59,7 @@ npm run lint        # eslint, sem erros nem avisos
 ```
 
 O roteiro de validação manual está em
-[`docs/TESTES-MANUAIS.md`](docs/TESTES-MANUAIS.md) — 15 cenários, com o
+[`docs/TESTES-MANUAIS.md`](docs/TESTES-MANUAIS.md) — 24 cenários, com o
 critério de aceite de cada um.
 
 ## Estrutura
