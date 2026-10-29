@@ -104,18 +104,40 @@ Congelamento + demo: 3 dias (banca).
 13. CRITERIOS DE ACEITE
 
 CA-PI01: anotou, apareceu na hora; apagar nao trava com 50 itens.
-CA-PI02: Hoje so deixa 3 (a 4a mostra aviso simples).
+CA-PI02: Hoje so deixa 3 (a 4a mostra aviso explicando a regra e oferece trocar uma das abertas ou adiar a nova).
 CA-PI03: checklist termina em menos de 60s, 1 toque por item; hora salva.
 CA-PI04: timer de 25 min com iniciar e pausar sem zerar ao trocar de aba.
-CA-PI05: humor e sono salvos no aparelho; revisao conta os dias com inbox zerado.
-CA-PI06: 2 alarmes so tocam se tem pendencia; tocar abre o item.
+CA-PI05: revisao conta os dias com inbox zerado, mostra as saidas registradas e o horario medio de saida.
+CA-PI06: lembrete de saida agendado 15 min antes do horario escolhido; so toca se ha pendencia e abre o item.
 CA-PI07: abre pelo QR no Android depois de instalado; sem travar em 10 min de demo.
 
 14. APROVACOES
 
-Gerente do Projeto: ______________________   Responsavel equipe: ______________________   Data: ____/____/2026.
+Brasilia-DF, ____ de ______________ de 2026.
 
-Programacao para Dispositivos Moveis I: ______________________
-Programacao Orientada a Objetos: ______________________
-Topicos Avancados em ADS: ______________________
-Avaliacao de Software: ______________________
+
+_________________________________________
+Prof. Sosthenes Carlos Ferreira do Nascimento
+Gerente do Projeto / Orientador
+
+_________________________________________
+Mateus dos Santos Ribeiro
+Helian Felipe Rodrigues dos Santos
+Responsaveis pela equipe
+
+
+_________________________________________
+Prof. [PROFESSOR MOVEIS I]
+Programacao para Dispositivos Moveis I
+
+_________________________________________
+Prof. [PROFESSOR POO]
+Programacao Orientada a Objetos
+
+_________________________________________
+Prof. [PROFESSOR TOPICOS]
+Topicos Avancados em ADS
+
+_________________________________________
+Prof. [PROFESSOR AVALIACAO]
+Avaliacao de Software

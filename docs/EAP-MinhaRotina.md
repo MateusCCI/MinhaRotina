@@ -25,8 +25,8 @@ Decomposição orientada a entregas. Base: `TAP-PI-Minha-Rotina.md` §6 (objetiv
 ### 2. Requisitos e modelagem
 | Pacote | Entrega | Responsável | Sprint |
 |---|---|---|---|
-| 2.1 Requisitos | Lista de RFs + regras por tela | Equipe | S1 |
-| 2.3 Protótipo de telas | `telas-minha-rotina.md` + `.html` navegável (M1, superado pela implementação) | Equipe | S1 |
+| 2.1 Requisitos | Lista de RFs + histórias de usuário (backlog com épicos e rastreabilidade até os casos de teste) + regras por tela | Equipe | S1 |
+| 2.3 Protótipo de telas | `telas-minha-rotina.md` (M1, superado pela implementação) | Equipe | S1 |
 
 ### 3. Aplicativo mobile (Expo + TypeScript + SQLite, 100% offline)
 | Pacote | Entrega | Responsável | Sprint | Aceite |
