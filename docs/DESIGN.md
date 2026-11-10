@@ -271,7 +271,7 @@ Pill pastel + texto escuro da matiz (nunca cinza sobre cor):
 
 ## Componentes e convenções
 
-- **`ScreenShell`** — casca única das 4 abas (e da faixa do login): gradiente,
+- **`ScreenShell`** — casca única das 5 abas (e da faixa do login): gradiente,
   chip de ícone, `StatusBar` claro, corpo sobre o papel, `footer` opcional.
   Uma tela só de cabeçalho significa que nenhuma aba diverge da outra.
 - **`StatCard`** — ícone + número + rótulo dentro da faixa, em fundo
@@ -308,17 +308,71 @@ Pill pastel + texto escuro da matiz (nunca cinza sobre cor):
   estrutura, kicker acima de título, `fontFamily: 'monospace'` como fantasia
   (Timer usa `fontVariant: tabular-nums`), cor literal fora do `theme.ts`.
 
-## Auth local (`app/auth.tsx`, `src/lib/password.ts`, tabelas `users` + `meta`)
+## Auth local (`app/auth.tsx`, `app/recuperar-senha.tsx`, `app/configurar-recuperacao.tsx`, `src/lib/password.ts`, `src/lib/recovery.ts`, tabelas `users` + `meta`)
 
 Login completo com e-mail + senha, sem backend: senha guardada como
 SHA-256 com salt de 16 bytes (`expo-crypto`), e-mail normalizado em minúsculas,
 unicidade garantida em código (`EMAIL_TAKEN`). Sessão = `active_user_id` na
 tabela `meta` + pub/sub em `src/lib/session.ts`. Erros inline no formulário
-(nunca só Alert), olho mostra/esconde senha, CTA com loading. Troca de perfil
-na Revisão. A tela de login abre com a faixa verde do Inbox e o logo em
-`tone="band"` — o app já começa falando a língua de cor das abas. Limite
-honesto: sem comparação em tempo constante nem bloqueio contra força bruta —
-fora do escopo do MVP local.
+(nunca só Alert), olho mostra/esconde senha, CTA com loading. A tela de login
+abre com a faixa verde do Inbox e o logo em `tone="band"` — o app já começa
+falando a língua de cor das abas. `MIN_PASSWORD` (= 4) vive em um lugar só,
+`password.ts`. Limite honesto: sem comparação em tempo constante nem bloqueio
+contra força bruta — fora do escopo do MVP local.
+
+### Esqueci minha senha — recuperação 100% local
+
+"Esqueci a senha" por **e-mail** continua fora do escopo (ver HISTORIAS §11 —
+esse papel é do backend, que aqui não existe). A recuperação é local e tem
+dois trilhos, ambos configurados **obrigatoriamente** antes de as abas abrirem:
+uma pergunta de segurança e um código de recuperação. O bloqueio vive no `App.tsx`
+(`getRecoveryStatus`) e vale para contas novas e antigas: quem não tem os dois
+cai no assistente "Antes de começar" (30 segundos) até configurar. Conta sem
+nenhum trilho não tem como recuperar — a tela diz isso com honestidade, sem
+liberar reset (não há como provar posse) e sem apagar nada.
+
+- **Pergunta de segurança:** lista fixa de perguntas em PT-BR (lista fechada
+  de propósito — pergunta aberta garante divergência de digitação). A resposta
+  é normalizada antes de hashear: `trim` + minúsculas + colapsa espaços
+  repetidos. Maiúsculas e minúsculas **não diferenciam**; acentos
+  **diferenciam** (mudar isso quebraria respostas já cadastradas). Guardamos
+  só salt+hash da resposta, igual senha. Troca possível na aba Perfil.
+- **Código de recuperação:** 12 caracteres `XXXX-XXXX-XXXX` de um alfabeto
+  sem confusíveis (sem 0/O, 1/I/L). Mostrado **uma única vez** na geração; no
+  banco fica só o hash. Digite com ou sem traços, em qualquer caixa, com ou
+  sem espaços — a normalização resolve. "Gerar novo código" no Perfil invalida
+  o anterior na hora.
+
+### Aba Perfil (5ª aba, `app/(tabs)/perfil/index.tsx`)
+
+Tela exclusiva com nome, e-mail e foto — e o lugar de encerrar a sessão:
+
+- **Nome e e-mail editáveis** (unicidade de e-mail rechecada no update —
+  dois perfis com o mesmo e-mail queimavam o `findUserByEmail`).
+- **Foto do perfil:** galeria/câmera (`expo-image-picker`), recorte quadrado,
+  base64 (`data:`) guardada direto na `users.photo_data` — sem FileSystem,
+  funciona igual na web e no Android. Sem foto, vale a **inicial** do nome
+  sobre o círculo translúcido. O avatar fica **fixo no canto superior direito
+  de todas as abas**: `ScreenShell` renderiza `AvatarCornerButton`, alimentado
+  pelo espelho pub/sub de `src/lib/profile.ts` (mesmo padrão de `session.ts`).
+- **Alterar senha** pede a senha atual, além da nova. **Pergunta de
+  segurança** troca na hora. **Código** pode ser regerado (e invalidado).
+- **Sair** encerra a sessão e **mantém tudo** — o aparelho fica com o dado,
+  pronto para quando a pessoa voltar. **Excluir conta e apagar tudo** é a
+  outra porta: confirmação digitando `EXCLUIR`, zera todas as tabelas de
+  dados (o aparelho é de uma pessoa, então não existe "dados só o meu
+  perfil" — excluir é reset total) e re-semeia os itens padrão da Saída.
+  Sem volta.
+
+Liveness/refresh: trocar nome ou foto propaga para o avatar do canto na hora
+(`refreshProfile()`), em todas as telas, sem prop drilling.
+
+Limites honestos desta entrega: foto em base64 no SQLite é ok para avatar
+pequeno (não para galeria); sem rate-limit de tentativas na recuperação
+(força bruta contra um hash local com salt é outro jogo, mas existe); a
+resposta de segurança é quebrável com acesso físico + engenharia social — é
+proteção casual, não barreira para atacante deliberado, e a tela é explícita
+sobre isso quando apropriado.
 
 ## Cronômetro (o relógio que quase mentia)
 

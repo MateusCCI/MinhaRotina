@@ -115,6 +115,14 @@ class DatabaseSingleton {
       await this.ensureColumn('users', 'email', 'TEXT');
       await this.ensureColumn('users', 'salt', 'TEXT');
       await this.ensureColumn('users', 'password_hash', 'TEXT');
+      // Recuperação local (pergunta de segurança + código) e foto do perfil.
+      // O código de recuperação NUNCA é guardado em claro — só o hash.
+      await this.ensureColumn('users', 'security_question', 'TEXT');
+      await this.ensureColumn('users', 'answer_salt', 'TEXT');
+      await this.ensureColumn('users', 'answer_hash', 'TEXT');
+      await this.ensureColumn('users', 'code_salt', 'TEXT');
+      await this.ensureColumn('users', 'code_hash', 'TEXT');
+      await this.ensureColumn('users', 'photo_data', 'TEXT');
       // Remove órfãos do bug antigo (promovidos cuja linha do inbox foi deletada).
       await this.db!.runAsync(
         `DELETE FROM hoje_items
@@ -710,6 +718,172 @@ class DatabaseSingleton {
     );
     const id = row ? Number(row.value) : NaN;
     return Number.isFinite(id) ? id : null;
+  }
+
+  /** Detalhes do perfil para a aba Perfil e para o avatar do canto. */
+  async getProfileDetails(id: number): Promise<{
+    id: number;
+    name: string;
+    email: string | null;
+    photoData: string | null;
+    securityQuestion: string | null;
+    hasRecoveryCode: boolean;
+  } | null> {
+    const row = await this.db!.getFirstAsync<{
+      id: number;
+      name: string;
+      email: string | null;
+      photo_data: string | null;
+      security_question: string | null;
+      code_hash: string | null;
+    }>(
+      'SELECT id, name, email, photo_data, security_question, code_hash FROM users WHERE id = ? LIMIT 1',
+      [id]
+    );
+    if (!row) return null;
+    return {
+      id: row.id,
+      name: row.name,
+      email: row.email,
+      photoData: row.photo_data,
+      securityQuestion: row.security_question,
+      hasRecoveryCode: !!row.code_hash,
+    };
+  }
+
+  /** Estado da recuperação — usado pelo bloqueio pós-login no App. */
+  async getRecoveryStatus(id: number): Promise<{ hasQuestion: boolean; hasCode: boolean }> {
+    const row = await this.db!.getFirstAsync<{
+      answer_hash: string | null;
+      code_hash: string | null;
+    }>('SELECT answer_hash, code_hash FROM users WHERE id = ? LIMIT 1', [id]);
+    return {
+      hasQuestion: !!row?.answer_hash,
+      hasCode: !!row?.code_hash,
+    };
+  }
+
+  /** Dados de recuperação por e-mail, para a tela de esqueci a senha. */
+  async getRecoveryInfoByEmail(email: string): Promise<{
+    id: number;
+    name: string;
+    securityQuestion: string | null;
+    answerSalt: string | null;
+    answerHash: string | null;
+    codeSalt: string | null;
+    codeHash: string | null;
+  } | null> {
+    const row = await this.db!.getFirstAsync<{
+      id: number;
+      name: string;
+      security_question: string | null;
+      answer_salt: string | null;
+      answer_hash: string | null;
+      code_salt: string | null;
+      code_hash: string | null;
+    }>(
+      `SELECT id, name, security_question, answer_salt, answer_hash, code_salt, code_hash
+       FROM users WHERE email = ? LIMIT 1`,
+      [email]
+    );
+    if (!row) return null;
+    return {
+      id: row.id,
+      name: row.name,
+      securityQuestion: row.security_question,
+      answerSalt: row.answer_salt,
+      answerHash: row.answer_hash,
+      codeSalt: row.code_salt,
+      codeHash: row.code_hash,
+    };
+  }
+
+  /** Credenciais para conferir a senha atual dentro do Perfil. */
+  async getAuthById(id: number): Promise<{
+    salt: string | null;
+    passwordHash: string | null;
+    email: string | null;
+  } | null> {
+    return this.db!.getFirstAsync(
+      'SELECT salt, password_hash AS passwordHash, email FROM users WHERE id = ? LIMIT 1',
+      [id]
+    );
+  }
+
+  async setSecurityQuestion(
+    id: number,
+    question: string,
+    answerSalt: string,
+    answerHash: string
+  ): Promise<void> {
+    await this.db!.runAsync(
+      'UPDATE users SET security_question = ?, answer_salt = ?, answer_hash = ? WHERE id = ?',
+      [question, answerSalt, answerHash, id]
+    );
+  }
+
+  async setRecoveryCode(id: number, codeSalt: string, codeHash: string): Promise<void> {
+    await this.db!.runAsync(
+      'UPDATE users SET code_salt = ?, code_hash = ? WHERE id = ?',
+      [codeSalt, codeHash, id]
+    );
+  }
+
+  async updateUserPassword(id: number, salt: string, passwordHash: string): Promise<void> {
+    await this.db!.runAsync(
+      'UPDATE users SET salt = ?, password_hash = ? WHERE id = ?',
+      [salt, passwordHash, id]
+    );
+  }
+
+  /**
+   * Troca nome/e-mail. O e-mail é a chave de login — dois perfis com o mesmo
+   * e-mail fariam o `findUserByEmail` voltar a primeira linha e os dois
+   * entrariam como o mesmo usuário. Por isso a unicidade se repete aqui.
+   */
+  async updateUserProfile(id: number, name: string, email: string): Promise<void> {
+    const existing = await this.db!.getFirstAsync<{ id: number }>(
+      'SELECT id FROM users WHERE email = ? AND id != ? LIMIT 1',
+      [email, id]
+    );
+    if (existing) {
+      throw new Error('EMAIL_TAKEN');
+    }
+    await this.db!.runAsync(
+      'UPDATE users SET name = ?, email = ? WHERE id = ?',
+      [name.trim(), email, id]
+    );
+  }
+
+  async setUserPhoto(id: number, photoData: string | null): Promise<void> {
+    await this.db!.runAsync(
+      'UPDATE users SET photo_data = ? WHERE id = ?',
+      [photoData, id]
+    );
+  }
+
+  /**
+   * Exclui o perfil e ZERA todas as tabelas de dados. Não existe user_id na
+   * maioria das tabelas (o aparelho é de uma pessoa só), então "excluir a
+   * conta" e "apagar tudo" são a mesma operação. Sem sessão ativa não há
+   * perda de contexto: `setActiveUserId(null)` derruba para a tela de Auth.
+   */
+  async wipeUserAndData(userId: number): Promise<void> {
+    await this.db!.withTransactionAsync(async () => {
+      await this.db!.runAsync('DELETE FROM inbox_items');
+      await this.db!.runAsync('DELETE FROM hoje_items');
+      await this.db!.runAsync('DELETE FROM saida_items');
+      await this.db!.runAsync('DELETE FROM saida_log');
+      await this.db!.runAsync('DELETE FROM events');
+      await this.db!.runAsync('DELETE FROM ajustes_semanais');
+      await this.db!.runAsync('DELETE FROM timer_state');
+      await this.db!.runAsync('DELETE FROM users WHERE id = ?', [userId]);
+      await this.db!.runAsync('DELETE FROM meta');
+    });
+    // Os padrões da Saída moram no seed, que só roda no init(). Sem repor
+    // aqui, quem excluísse a conta e criasse outra na mesma sessão abria a
+    // Saída vazia até reiniciar o app.
+    await this.seedSaidaItems();
   }
 
   async setActiveUserId(id: number | null): Promise<void> {

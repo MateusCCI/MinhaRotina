@@ -91,7 +91,7 @@ export const theme = {
   },
 } as const;
 
-export type AccentKey = 'inbox' | 'hoje' | 'timer' | 'saida' | 'revisao';
+export type AccentKey = 'inbox' | 'hoje' | 'timer' | 'saida' | 'revisao' | 'perfil';
 
 export interface Accent {
   /** Tinta da família: ícones, valores e estado ativo do conteúdo. */
@@ -105,9 +105,11 @@ export interface Accent {
 }
 
 /**
- * Cinco famílias de cor, uma por contexto. Escolhidas por matiz e não por
+ * Seis famílias de cor, uma por contexto. Escolhidas por matiz e não por
  * gosto: verde (guardar), azul (focar), âmbar (esforço), rosa/violeta
- * (encerrar) e teal (revisar) — nenhuma se repete dentro da faixa.
+ * (encerrar), teal (revisar) e violeta-escuro (identidade da pessoa) —
+ * nenhuma se repete dentro da faixa. O perfil usa roxo porque não é
+ * nenhuma das tarefas do dia: é a dona do app.
  */
 export const accents: Record<AccentKey, Accent> = {
   inbox: { base: '#15803D', deep: '#0E7490', soft: 'rgba(21,128,61,0.10)', band: ['#15803D', '#0E7490'] },
@@ -115,6 +117,7 @@ export const accents: Record<AccentKey, Accent> = {
   timer: { base: '#B45309', deep: '#C2410C', soft: 'rgba(180,83,9,0.10)', band: ['#B45309', '#C2410C'] },
   saida: { base: '#BE185D', deep: '#7C3AED', soft: 'rgba(190,24,93,0.10)', band: ['#BE185D', '#7C3AED'] },
   revisao: { base: '#0F766E', deep: '#065F46', soft: 'rgba(15,118,110,0.10)', band: ['#0F766E', '#065F46'] },
+  perfil: { base: '#6D28D9', deep: '#4C1D95', soft: 'rgba(109,40,217,0.10)', band: ['#6D28D9', '#4C1D95'] },
 };
 
 /** Cor sólida da faixa, para pintar o container atrás da área do notch. */

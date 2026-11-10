@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { AccentKey, accents, bandColor, theme } from '../lib/theme';
 import { IconName } from '../lib/icons';
+import AvatarCornerButton from './AvatarCornerButton';
 
 interface ScreenShellProps {
   /** Família de cor da tela (ver `accents` em theme.ts). */
@@ -76,6 +77,10 @@ export default function ScreenShell({
 
         {stats ? <View style={styles.stats}>{stats}</View> : null}
       </LinearGradient>
+
+      {/* Foto do perfil fixa no canto superior direito: vive na casca,
+          então nenhuma aba precisa lembrar de renderizar. */}
+      <AvatarCornerButton />
 
       {loading ? (
         <View style={styles.loading}>

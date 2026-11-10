@@ -13,7 +13,6 @@ import { useFocusEffect } from '@react-navigation/native';
 import ScreenShell from '../../../src/components/ScreenShell';
 import StatCard from '../../../src/components/StatCard';
 import DatabaseSingleton from '../../../src/lib/database';
-import { setSessionUser } from '../../../src/lib/session';
 import { accents, statusColor, theme, cardShadow } from '../../../src/lib/theme';
 import { notify } from '../../../src/lib/notify';
 
@@ -35,7 +34,6 @@ export default function RevisaoScreen() {
    */
   const [erro, setErro] = useState(false);
   const [ajuste, setAjuste] = useState('');
-  const [userName, setUserName] = useState<string | null>(null);
   const [ajustesRecentes, setAjustesRecentes] = useState<{ id: number; texto: string; created_at: string }[]>([]);
 
   const loadAjustes = useCallback(async (): Promise<void> => {
@@ -69,19 +67,6 @@ export default function RevisaoScreen() {
     }
   }, []);
 
-  const loadUser = useCallback(async (): Promise<void> => {
-    try {
-      const db = await DatabaseSingleton.getInstance();
-      const id = await db.getActiveUserId();
-      if (id !== null) {
-        const user = await db.getUserById(id);
-        setUserName(user?.name ?? null);
-      }
-    } catch (error) {
-      console.error('Erro ao buscar usuário:', error);
-    }
-  }, []);
-
   /**
    * As abas do React Navigation ficam montadas: sem recarregar no foco, a
    * Revisão continuava exibindo os números de quando o app foi aberto.
@@ -91,8 +76,7 @@ export default function RevisaoScreen() {
       setLoading(true);
       void loadStats();
       void loadAjustes();
-      void loadUser();
-    }, [loadStats, loadAjustes, loadUser])
+    }, [loadStats, loadAjustes])
   );
 
   const recarregar = useCallback(async (): Promise<void> => {
@@ -104,16 +88,6 @@ export default function RevisaoScreen() {
     ? Math.round((stats.completosHoje / Math.max(stats.totalHoje, 1)) * 100)
     : 0;
   const corProgresso = statusColor(progresso);
-
-  const handleLogout = async (): Promise<void> => {
-    try {
-      const db = await DatabaseSingleton.getInstance();
-      await db.setActiveUserId(null);
-      setSessionUser(null);
-    } catch {
-      notify('Ops', 'Não consegui trocar de perfil. Tente de novo.');
-    }
-  };
 
   const handleSalvar = async (): Promise<void> => {
     if (!ajuste.trim()) {
@@ -268,21 +242,6 @@ const estado =
           </View>
         )}
 
-        <View style={styles.section}>
-          <View style={styles.sectionHead}>
-            <Ionicons name="person-outline" size={15} color={REVISAO.base} />
-            <Text style={styles.sectionTitle}>Perfil</Text>
-          </View>
-          <View style={styles.profileRow}>
-            <View style={styles.statIcon}>
-              <Ionicons name="person-outline" size={20} color={REVISAO.base} />
-            </View>
-            <Text style={styles.statLabel}>{userName ?? 'Sem nome'}</Text>
-            <TouchableOpacity onPress={handleLogout} accessibilityLabel="Trocar de perfil" style={styles.logoutBtn}>
-              <Text style={styles.logoutText}>Trocar</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
           </>
         )}
       </ScrollView>
@@ -449,21 +408,5 @@ const styles = StyleSheet.create({
     fontSize: theme.type.callout,
     color: theme.colors.textBody,
     lineHeight: 22,
-  },
-  profileRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 4,
-  },
-  logoutBtn: {
-    minHeight: 44,
-    justifyContent: 'center',
-    paddingHorizontal: 8,
-  },
-  logoutText: {
-    fontSize: theme.type.callout,
-    fontWeight: '700',
-    color: REVISAO.base,
   },
 });

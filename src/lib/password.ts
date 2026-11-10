@@ -1,5 +1,8 @@
 import * as Crypto from 'expo-crypto';
 
+/** Mínimo de caracteres da senha. Declarado uma vez — as telas importam daqui. */
+export const MIN_PASSWORD = 4;
+
 /**
  * Senhas: SHA-256 com salt aleatório de 16 bytes. Funções puras (sem DB),
  * então dá para testar sem banco. Nunca guarde senha pura — nem em demo.

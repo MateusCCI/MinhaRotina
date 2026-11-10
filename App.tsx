@@ -10,11 +10,15 @@ import Hoje from './app/(tabs)/hoje';
 import Saida from './app/(tabs)/saida';
 import Timer from './app/(tabs)/timer';
 import Revisao from './app/(tabs)/revisao';
+import Perfil from './app/(tabs)/perfil';
 import AuthScreen from './app/auth';
+import RecuperarSenhaScreen from './app/recuperar-senha';
+import ConfigurarRecuperacao from './app/configurar-recuperacao';
 import DatabaseSingleton from './src/lib/database';
 import { accents, theme } from './src/lib/theme';
 import { subscribeInboxCount } from './src/lib/inboxCount';
 import { getSessionUser, setSessionUser, subscribeSession } from './src/lib/session';
+import { refreshProfile, clearProfile } from './src/lib/profile';
 import { semNotificacaoDeSistema, moduloNotificacoes } from './src/lib/notificacoes';
 
 const Tab = createBottomTabNavigator();
@@ -53,6 +57,8 @@ type IconName =
   | 'timer-outline'
   | 'bar-chart'
   | 'bar-chart-outline'
+  | 'person'
+  | 'person-outline'
   | 'ellipse-outline';
 
 const TAB_ICONS: Record<string, IconName> = {
@@ -60,6 +66,7 @@ const TAB_ICONS: Record<string, IconName> = {
   Saida: 'exit-outline',
   Timer: 'timer-outline',
   Revisao: 'bar-chart-outline',
+  Perfil: 'person-outline',
 };
 
 const TAB_ICONS_FOCUSED: Record<string, IconName> = {
@@ -67,6 +74,7 @@ const TAB_ICONS_FOCUSED: Record<string, IconName> = {
   Saida: 'exit',
   Timer: 'timer',
   Revisao: 'bar-chart',
+  Perfil: 'person',
 };
 
 /**
@@ -79,6 +87,7 @@ const TAB_ACCENT: Record<string, keyof typeof accents> = {
   Saida: 'saida',
   Timer: 'timer',
   Revisao: 'revisao',
+  Perfil: 'perfil',
 };
 
 function TabNavigator() {
@@ -134,6 +143,7 @@ function TabNavigator() {
       <Tab.Screen name="Saida" component={Saida} options={{ title: 'Saída' }} />
       <Tab.Screen name="Timer" component={Timer} />
       <Tab.Screen name="Revisao" component={Revisao} options={{ title: 'Revisão' }} />
+      <Tab.Screen name="Perfil" component={Perfil} />
     </Tab.Navigator>
   );
 }
@@ -155,6 +165,11 @@ export default function App() {
   const [dbError, setDbError] = useState(false);
   const [userId, setUserId] = useState<number | null>(getSessionUser());
   const [authChecked, setAuthChecked] = useState(false);
+  /**
+   * null = ainda conferindo; false = falta pergunta ou código de recuperação.
+   * A conta fica trancada no assistente de configuração até os dois existirem.
+   */
+  const [recoveryReady, setRecoveryReady] = useState<boolean | null>(null);
 
   const initDb = (): void => {
     setDbError(false);
@@ -172,6 +187,31 @@ export default function App() {
 
   useEffect(initDb, []);
   useEffect(() => subscribeSession(setUserId), []);
+
+  // Toda troca de sessão atualiza o espelho do perfil (nome/foto) e a
+  // trava da recuperação. Logout esvazia os dois.
+  useEffect(() => {
+    if (userId === null) {
+      setRecoveryReady(null);
+      clearProfile();
+      return;
+    }
+    void refreshProfile();
+    let alive = true;
+    DatabaseSingleton.getInstance()
+      .then(db => db.getRecoveryStatus(userId))
+      .then(status => {
+        // Falha na leitura não pode prender a pessoa para sempre: em caso
+        // de erro ela entra nas abas e configura no Perfil depois.
+        if (alive) setRecoveryReady(status.hasQuestion && status.hasCode);
+      })
+      .catch(() => {
+        if (alive) setRecoveryReady(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [userId]);
 
   const handleRetry = (): void => {
     // Na web o lock do OPFS só libera recarregando a página (1 aba por vez).
@@ -210,13 +250,36 @@ export default function App() {
     );
   }
 
+  // Conta sem pergunta ou código de recuperação não abre as abas: a pessoa
+  // cria os dois primeiro (30 segundos, uma vez só).
+  if (userId !== null && recoveryReady === false) {
+    return (
+      <SafeAreaProvider>
+        <ConfigurarRecuperacao onDone={() => setRecoveryReady(true)} />
+      </SafeAreaProvider>
+    );
+  }
+
+  if (userId !== null && recoveryReady === null) {
+    return (
+      <SafeAreaProvider>
+        <View style={styles.loader}>
+          <ActivityIndicator size="large" color={theme.colors.primary} />
+        </View>
+      </SafeAreaProvider>
+    );
+  }
+
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
       <NavigationContainer theme={navTheme}>
         <Stack.Navigator screenOptions={{ headerShown: false }}>
           {userId === null ? (
-            <Stack.Screen name="Auth" component={AuthScreen} />
+            <>
+              <Stack.Screen name="Auth" component={AuthScreen} />
+              <Stack.Screen name="RecuperarSenha" component={RecuperarSenhaScreen} />
+            </>
           ) : (
             <Stack.Screen name="Main" component={TabNavigator} />
           )}

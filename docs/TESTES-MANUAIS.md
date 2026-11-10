@@ -1,10 +1,13 @@
 # Testes manuais — Minha Rotina (base do M3)
 
-**Atualizado em 01/10/2026**: 4 abas (Hoje = Inbox + prioridades fundidos, Saída,
-Timer, Revisão), **duração do bloco configurável** e **aviso de fim de bloco com
-o app em segundo plano**. Os cenários 16–21 cobrem os defeitos corrigidos em
-01/10 — alarme de saída empilhado, "hoje" em UTC, corrida do toggle, `0/7`
-inventado na Revisão, contraste do erro no login e ciclo de 3 segundos no Timer.
+**Atualizado em 10/11/2026**: 5 abas (Hoje = Inbox + prioridades fundidos, Saída,
+Timer, Revisão, **Perfil**), **duração do bloco configurável**, **aviso de fim
+de bloco com o app em segundo plano** e **recuperação de senha 100% local**
+(pergunta de segurança + código) com aba Perfil. Os cenários 16–21 cobrem os
+defeitos corrigidos em 01/10 e 12 os de 29/09/28/09. Os cenários 25–29
+(10/11) cobrem o assistente de recuperação, o "esqueci a senha", o Perfil
+(nome, e-mail, foto, senha) e a exclusão de conta. Nota para o 01/10: "Trocar"
+na Revisão **virou** "Sair" na aba Perfil — os cenários 3 e 15 referem-se a ele.
 
 ## Como executar
 
@@ -32,9 +35,13 @@ deste mesmo servidor.
 
 ### 1 — Cadastro
 **Passos:** criar conta com nome, e-mail válido, senha (mín. 4) e repetir igual.
-**Esperado:** entra direto na aba **Hoje**, já com a faixa verde, saudação
+**Esperado:** abre o assistente **"Antes de começar"** — crie a pergunta de
+segurança (resposta repetida igual; **maiúsculas e minúsculas não importam**,
+e espaços sobrando nas pontas ou repetidos no meio da frase são ignorados) e anote o
+código de recuperação mostrado uma vez só. Toque *Já anotei — entrar no app*.
+Só então entra na aba **Hoje**, já com a faixa verde, saudação
 conforme o horário, data em português, as três zonas visíveis (Prioridades,
-campo de captura, Inbox) e a tab bar com 4 abas. Se já houver ideias ou
+campo de captura, Inbox) e a tab bar com 5 abas. Se já houver ideias ou
 prioridades, os três cartões de número aparecem na faixa.
 
 ### 2 — Cadastro inválido
@@ -43,7 +50,7 @@ prioridades, os três cartões de número aparecem na faixa.
 você continua na tela de login.
 
 ### 3 — Login
-**Passos:** Revisão → *Trocar*; entrar com e-mail + senha certa; depois com
+**Passos:** Perfil → *Sair*; entrar com e-mail + senha certa; depois com
 senha errada; depois com e-mail que não existe.
 **Esperado:** a conta certa entra; as outras duas mostram "Senha incorreta" e
 "Não achei esse e-mail". Nenhum dos três pode ser silencioso (ver cenário 12).
@@ -155,9 +162,10 @@ agendamento (notificação local não lê o banco depois). O texto do rodapé da
 tela Saída avisa isso.
 
 ### 15 — Revisão
-**Passos:** ver % do dia e o resumo da semana, salvar um ajuste, trocar de perfil.
-**Esperado:** o ajuste aparece em "Ajustes anteriores"; *Trocar* volta ao login;
-os números da faixa batem com a tela do dia.
+**Passos:** ver % do dia e o resumo da semana, salvar um ajuste.
+**Esperado:** o ajuste aparece em "Ajustes anteriores"; os números da faixa
+batem com a tela do dia. ("Trocar de perfil" saiu da Revisão em 10/11:
+virou *Sair* na aba **Perfil** — ver cenário 29.)
 
 ### 16 — Alarme de saída não se acumula (bug de 01/10)
 **Passos:** aba Saída → *Programar lembrete* → escolher 15 min. **Repita três
@@ -247,6 +255,56 @@ fileira de novo e usar as setas ‹ › para avançar até um dia de uns **3 mes
 - as setas avançam a fileira em **janelas de 30 dias** — o rótulo entre elas
   mostra o intervalo (ex.: "16/10 – 14/11") — e param em **um ano à frente**:
   ‹ desabilita na primeira janela e › na última.
+
+### 25 — Assistente de recuperação no cadastro (10/11)
+**Passos:** criar conta (nome, e-mail, senha mín. 4, repetir igual).
+**Esperado:** as abas **não** abrem direto — abre o assistente **"Antes de
+começar"**. Passo 1: escolha a pergunta, digite a resposta **duas vezes**
+(iguais; maiúsculas e minúsculas não importam; espaços sobrando são ignorados)
+→ *Criar pergunta*. Passo 2: aparece um código `XXXX-XXXX-XXXX` uma vez só —
+anote/tire print → *Já anotei — entrar no app*. Só então Hoje abre. Fechar e
+reabrir o app não pede de novo. **No Android:** o mesmo assistente aparece no
+primeiro login de conta criada antes de 10/11 (e sem pergunta/código).
+
+### 26 — Esqueci minha senha (as duas rotas) (10/11)
+**Passos:** Perfil → *Sair*; na tela de login, *Esqueci minha senha*; digitar
+o e-mail com **maiúsculas de propósito**; escolher *Responder minha pergunta*
+e responder com caixa diferente de quando cadastrou (ex.: "STROGONOFF" vs
+"strogonoff") → criar senha nova → entrar com ela. **Esperado:** e-mail com
+caixa trocada e resposta com caixa trocada **passam os dois** (a comparação
+normaliza). Repita o fluxo escolhendo *Usar meu código*, digitando o código
+**sem traços, minúsculo e com espaços** ("6744 x3dw g925" se o seu for
+6744-X3DW-G925): também passa. Digitar um código errado mostra erro inline
+("Código não confere…"). Conta que nunca configurou recuperação cai na tela
+honesta: "Essa conta não tem recuperação configurada" — **sem** liberar reset.
+
+### 27 — Perfil: nome, e-mail e foto (10/11)
+**Passos:** Perfil → editar *Nome* → *Salvar conta*; editar *E-mail* (tente um
+já em uso) → salvar; *Galeria* → escolher imagem quadrada; *Câmera* no
+aparelho; *Remover*. **Esperado:** aparece "Salvo." inline; o avatar do canto
+superior direito, em **todas as abas**, e o grande da aba Perfil **mudam na
+hora** — sem foto, mostram as iniciais em círculo sobre o tom da família. O
+e-mail novo vale no login; o já em uso dá "Esse e-mail já tem conta." (ver a
+unicidade rechecada no update). **No Android:** testar *Câmera* (permissão) e
+*Galeria* com arquivo real — no navegador o seletor é o de arquivo.
+
+### 28 — Alterar senha e pergunta no Perfil (10/11)
+**Passos:** Perfil → *Alterar senha* → errar a senha atual de propósito;
+depois acertar → salvar; *Sair* e entrar com a senha nova. Perfil →
+*Pergunta de segurança* → salvar pergunta nova. **Esperado:** senha atual
+errada mostra "A senha atual não confere." — nada salva. Salvando, a senha
+nova entra e a antiga não entra mais. A pergunta salva é a que vale no
+"Esqueci minha senha" (cenário 26).
+
+### 29 — Sair, sem apagar, x Excluir e zerar (10/11)
+**Passos:** marque os 5 itens da Saída e um item no Inbox. *Sair* → entrar de
+novo: tudo continua onde estava. Perfil → digitar `EXCLUIR` → *Excluir e
+apagar tudo* → tela de login. Cadastrar de novo com o **mesmo e-mail**.
+**Esperado:** após *Sair*, dados e checklist intactos (Sair só encerra a
+sessão). A exclusão mostra o aviso em vermelho, exige digitar EXCLUIR, zera
+**todas** as tabelas e volta para o login; com o mesmo e-mail a conta nova é
+criada sem reclamar, e a Saída volta com os 5 itens padrão (chave, ponto,
+marmita, fone, portão) — prova de que o banco zerou e foi ressemeado.
 
 ## Critério de aceite
 

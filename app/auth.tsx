@@ -12,17 +12,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import { useSimpleNavigation } from '../src/lib/navigation';
 import Logo from '../src/components/Logo';
 import DatabaseSingleton from '../src/lib/database';
 import { setSessionUser } from '../src/lib/session';
-import { hashPassword, verifyPassword, normalizeEmail, isValidEmail } from '../src/lib/password';
+import { hashPassword, verifyPassword, normalizeEmail, isValidEmail, MIN_PASSWORD } from '../src/lib/password';
 import { accents, bandColor, theme, cardShadow } from '../src/lib/theme';
 
 type Mode = 'login' | 'register';
 
-const MIN_PASSWORD = 4;
-
 export default function AuthScreen() {
+  const navigation = useSimpleNavigation();
   const [mode, setMode] = useState<Mode>('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -261,6 +261,17 @@ export default function AuthScreen() {
             )}
           </TouchableOpacity>
 
+          {isLogin && (
+            <TouchableOpacity
+              style={styles.forgot}
+              onPress={() => navigation.navigate('RecuperarSenha')}
+              accessibilityRole="button"
+              accessibilityLabel="Esqueci minha senha"
+            >
+              <Text style={styles.forgotText}>Esqueci minha senha</Text>
+            </TouchableOpacity>
+          )}
+
           <TouchableOpacity
             style={styles.switch}
             onPress={() => switchMode(isLogin ? 'register' : 'login')}
@@ -388,6 +399,18 @@ const styles = StyleSheet.create({
     minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  forgot: {
+    marginTop: 12,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  forgotText: {
+    fontSize: theme.type.footnote,
+    fontWeight: '600',
+    color: theme.colors.textSecondary,
+    textDecorationLine: 'underline',
   },
   switchText: {
     fontSize: theme.type.callout,
