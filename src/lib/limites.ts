@@ -20,3 +20,10 @@ export const LIMITE_FOCO_DIA = 3;
 
 /** A partir de quantas ideias no Inbox aparece o convite a promote e limpar. */
 export const LIMITE_LIMPEZA_INBOX = 5;
+
+/**
+ * Quanto tempo à frente o seletor de prazo enxerga, em dias. Um ano cobre
+ * o horizonte que se agenda (prova, consulta, vencimento); além disso, a
+ * ideia não é compromisso datado ainda — ela espera no Inbox.
+ */
+export const LIMITE_HORIZONTE_DIAS = 365;

@@ -132,16 +132,17 @@ Cinco abas viraram quatro. Isso é mudança de tela, não de banco:
 
   **Data específica sem digitação** — os 4 presets de prazo (Sem prazo, Hoje,
   Amanhã, 7 dias) cobrem o dia a dia em um toque; o chip *Escolher data…*
-  abre uma fileira horizontal com os próximos 30 dias, porque marcar a prova
-  de daqui a três semanas não pode custar digitação — a mesma régua dos
-  presets de duração do Timer. A fileira nasce escondida: 90% das capturas
-  não têm data, e cada decisão a mais no campo ameaça os 10 s do CA-PI01. O
-  `DuePicker` é um componente só para captura e edição — a edição antiga
-  convertia data fora dos presets em "sem prazo" ao salvar, apagando o prazo
-  sem avisar. A lista ordena pela mesma regra nos dois lados: SQL
-  (`ORDER BY due_date IS NULL, due_date`) e `sortByDueDate` em `date.ts` —
-  com data é sequência crescente (atrasada primeiro), sem data vem depois,
-  recentes primeiro.
+  abre uma fileira horizontal que é uma **janela de 30 dias navegável**: as
+  setas ‹ › avançam 30 em 30 até `LIMITE_HORIZONTE_DIAS` (um ano, em
+  `limites.ts`), porque marcar a prova do fim do semestre não cabe em
+  presets nem pode custar digitação — a mesma régua dos presets de duração
+  do Timer. A fileira nasce escondida: 90% das capturas não têm data, e cada
+  decisão a mais no campo ameaça os 10 s do CA-PI01. O `DuePicker` é um
+  componente só para captura e edição — a edição antiga convertia data fora
+  dos presets em "sem prazo" ao salvar, apagando o prazo sem avisar. A lista
+  ordena pela mesma regra nos dois lados: SQL (`ORDER BY due_date IS NULL,
+  due_date`) e `sortByDueDate` em `date.ts` — com data é sequência crescente
+  (atrasada primeiro), sem data vem depois, recentes primeiro.
 - **Saída** — checklist do ritual e o card do
   **lembrete de saída** (`src/lib/alarme.ts`): escolhe-se a hora de sair e o
   celular avisa 15 min antes. O agendamento anterior é cancelado a cada

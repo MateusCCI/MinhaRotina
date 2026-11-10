@@ -93,16 +93,22 @@ export function shortDayLabel(date: Date): string {
   return s.replace('.', '').replace(/^./, c => c.toUpperCase());
 }
 
+/** "2026-10-25" → "25/10". */
+export function isoToDayMonth(value: string): string {
+  const [, m, d] = value.split('-');
+  return `${d}/${m}`;
+}
+
 /**
- * Os próximos `count` dias (a partir de amanhã), para a fileira de
- * "Escolher data…". Presets em vez de campo de digitação: digitar é
+ * Os `count` dias a partir de `start` dias no futuro, para a fileira de
+ * "Escolher data…". `start` é o que faz a fileira virar janela: a janela 1
+ * começa em 1 (amanhã) e as setas avançam de 30 em 30 até
+ * `LIMITE_HORIZONTE_DIAS`. Presets em vez de campo de digitação: digitar é
  * barreira de execução — mesma decisão dos presets de duração do Timer.
- * Amanhã e 7 dias repetem os presets; é a mesma data, o chip ativo é
- * equivalente nos dois lugares.
  */
-export function upcomingDays(count = 30): { key: string; label: string; value: string }[] {
+export function upcomingDays(count = 30, start = 1): { key: string; label: string; value: string }[] {
   const days: { key: string; label: string; value: string }[] = [];
-  for (let i = 1; i <= count; i++) {
+  for (let i = start; i < start + count; i++) {
     const d = new Date();
     d.setDate(d.getDate() + i);
     days.push({ key: `day-${i}`, label: shortDayLabel(d), value: toLocalDateString(d) });

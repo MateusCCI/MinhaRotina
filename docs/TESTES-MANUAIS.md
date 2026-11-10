@@ -229,10 +229,12 @@ dispara no fim. **Esta parte só dá para confirmar no aparelho**; no navegador
 não há notificação de sistema e o aviso vale só dentro do app.
 
 ### 24 — Dia específico e sequência por data (16/10)
-**Passos:** na captura, tocar *Escolher data…* — abre a fileira dos próximos
-30 dias — e marcar um dia daqui a uma semana; guardar. Capturar outra ideia
-com um dia mais próximo (ex.: daqui a 3 dias). Pelo lápis → *Editar*, mudar
-só o texto e salvar. Depois tocar em *Sem prazo* e conferir a fileira.
+**Passos:** na captura, tocar *Escolher data…* — abre a fileira de dias — e
+marcar um dia daqui a uma semana; guardar. Capturar outra ideia com um dia
+mais próximo (ex.: daqui a 3 dias). Pelo lápis → *Editar*, mudar só o texto e
+salvar. Depois tocar em *Sem prazo* e conferir a fileira. Por fim, abrir a
+fileira de novo e usar as setas ‹ › para avançar até um dia de uns **3 meses
+à frente** e marcar.
 **Esperado:**
 - a ideia com o dia mais próximo fica **antes** na lista: o Inbox é
   sequência crescente por data, atrasadas primeiro;
@@ -241,7 +243,10 @@ só o texto e salvar. Depois tocar em *Sem prazo* e conferir a fileira.
 - *Sem prazo* fecha a fileira de dias; tocar no dia já escolhido desmarca,
   como os chips de categoria;
 - o chip *Escolher data…* mostra a data escolhida (ex.: 25/10) enquanto
-  houver uma, e as prioridades promovidas herdam a data na mesma ordem.
+  houver uma, e as prioridades promovidas herdam a data na mesma ordem;
+- as setas avançam a fileira em **janelas de 30 dias** — o rótulo entre elas
+  mostra o intervalo (ex.: "16/10 – 14/11") — e param em **um ano à frente**:
+  ‹ desabilita na primeira janela e › na última.
 
 ## Critério de aceite
 
