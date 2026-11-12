@@ -4,15 +4,16 @@
 |---|---|
 | Projeto | Minha Rotina — aplicativo de organização de rotina (PI, 4º semestre ADS) |
 | Artefato | Especificação de backlog: épicos, histórias de usuário e critérios de aceitação |
-| Fontes | TAP §4, §7, §8, §13; relatório final (`.docx`); rol RF01–RF08/RNF01–RNF03 (`lixeira/trabalho-pi.md`); `docs/TESTES-MANUAIS.md` (23 cenários); `docs/DESIGN.md` |
+| Fontes | TAP §4, §7, §8, §13; relatório final (`.docx`); rol RF01–RF08/RNF01–RNF03 (`lixeira/trabalho-pi.md`); `docs/TESTES-MANUAIS.md` (29 cenários); `docs/DESIGN.md` |
 | Data | Outubro/2026 |
 
 ## 1. Ator e contexto de uso
 
-**Ator único: Titular do aparelho.** Adulto de 18 a 45 anos (estudante, CLT ou
-autônomo), com rotina variável e comprometimento de memória prospectiva, que
-acumula tarefas não processadas e perde prazos curtos dispersos em múltiplos
-suportes de anotação.
+**Ator único: Titular do aparelho.** Pessoa com dificuldade de lembrar das
+coisas (comprometimento de memória prospectiva) e rotina variável — estudante,
+CLT, autônomo ou dona de casa — que acumula tarefas não processadas e perde
+prazos curtos dispersos em múltiplos suportes de anotação. Não há recorte por
+faixa etária: qualquer idade com esse perfil é público do app.
 
 **Premissa de segurança:** o aparelho é de uso pessoal e **não compartilhado**.
 A autenticação local existe como camada de segurança para (i) controle de
@@ -393,7 +394,7 @@ Rastreabilidade: RF08; Cen. 15.
 | US-17 (ajuste escrito) | RF08 | — | 15 |
 
 Cobertura: RF01–RF08 integralmente mapeados; CA-PI01–CA-PI07 integralmente
-mapeados; 23 cenários citados direta ou indiretamente.
+mapeados; 29 cenários citados direta ou indiretamente.
 
 ## 11. Restrições de escopo (não geram história)
 

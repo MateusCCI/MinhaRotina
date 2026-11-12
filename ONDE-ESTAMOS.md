@@ -5,18 +5,18 @@ Este arquivo é o ponto de partida de qualquer sessão nova. Não depende de
 nada externo: está no repositório, então quem abrir o projeto já sabe o que
 fazer sem procurar nada.
 
-ESTADO EM 01/10/2026
+ESTADO EM 11/11/2026
 --------------------
 
-App funcional e completo. 4 abas (Hoje, Saída, Timer, Revisão), banco
-SQLite local com 9 tabelas, 83 commits publicados em:
+App funcional e completo. 5 abas (Hoje, Saída, Timer, Revisão, Perfil), banco
+SQLite local com 9 tabelas e o código publicado em:
 
     https://github.com/MateusCCI/MinhaRotina
 
 O QUE FAZER AGORA
 -----------------
 
-1. Rodar os cenários 16–23 no aparelho Android (docs/TESTES-MANUAIS.md).
+1. Rodar os cenários 16–29 no aparelho Android (docs/TESTES-MANUAIS.md).
    É a única pendência técnica: fecha o CA-PI07 e valida o aviso de fim de
    bloco com o app fechado. No navegador o aviso vale só com o app aberto.
 

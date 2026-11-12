@@ -9,19 +9,19 @@ Termo de Abertura do Projeto Integrador Minha Rotina. Vale o que esta escrito aq
 Nome do projeto: Minha Rotina - app de organizacao de rotina
 Grupo responsavel: Dupla Minha Rotina
 Professor responsavel: Sosthenes Carlos Ferreira do Nascimento
-Equipe do projeto: Mateus (Saida + Timer + SQLite + arquitetura) + Helian (Inbox + Hoje + Revisao + testes)
+Equipe do projeto: Mateus e Helian
 
 2. DISCIPLINAS VINCULADAS
 
-Programacao para Dispositivos Moveis I; Programacao Orientada a Objetos; Topicos Avancados em ADS; Avaliacao de Software.
+Programacao para Dispositivos Moveis I; Programacao Orientada a Objetos; Avaliacao de Software.
 
 3. O QUE O PROJETO JUNTA
 
-O projeto junta o que vimos nas materias: Mobile I (app com Expo + TypeScript e banco no proprio aparelho), Orientacao a Objetos (padroes Singleton no banco, Observer nos avisos e Strategy nos filtros), Topicos Avancados (requisitos e modelagem do banco) e Avaliacao de Software (criterios de aceite e testes manuais no celular).
+O projeto junta o que vimos nas materias: Mobile I (app com Expo + TypeScript e banco no proprio aparelho), Orientacao a Objetos (padroes Singleton no banco, Observer nos avisos e Strategy nos filtros) e Avaliacao de Software (requisitos, criterios de aceite e testes manuais no celular).
 
 4. PARA QUEM E
 
-Gente de 18 a 45 anos com rotina picada (estudante, CLT, autonomo) que esquece o que ia levar ao sair, acumula anotacao no celular e largou outros apps por serem complicados. Foco em quem quer rotina simples, em portugues e sem criar conta.
+Gente com rotina picada (estudante, CLT, autonomo) e dificuldade de lembrar das coisas: esquece o que ia levar ao sair, acumula anotacao no celular e largou outros apps por serem complicados. Nao ha recorte por idade ou faixa etaria — o perfil e quem tem dificuldade de lembrar, em qualquer idade. Foco em quem quer rotina simples, em portugues e sem criar conta.
 
 5. JUSTIFICATIVA
 
@@ -37,7 +37,7 @@ OE1 (semanas 1-2): entregar Inbox + Hoje (anotar, listar, apagar e levar ate 3 p
 
 OE2 (semanas 3-4): entregar Saida (checklist livre + hora + 1 alarme) + timer de duracao ajustavel com iniciar e pausar. Prova: fluxo da manha testado.
 
-OE3 (semanas 5-6): entregar aviso de fim de bloco + barra de progresso + Revisao (conta dias com inbox zerado) + slide + 23 casos de teste automatizados passando. Congelar o codigo 3 dias antes da banca.
+OE3 (semanas 5-6): entregar aviso de fim de bloco + barra de progresso + Revisao (conta dias com inbox zerado) + slide + 29 cenários de teste manual. Congelar o codigo 3 dias antes da banca.
 
 7. ESCOPO DO PRODUTO — TERÁ
 
@@ -52,9 +52,9 @@ Escopo fechado do aplicativo:
 - Pomodoro com duração configurável (5, 15, 25 ou 45 min), pausa sem perder o estado e aviso de fim de bloco.
 - Revisão semanal: dias com inbox zerado, saídas registradas, horário médio e ajuste escrito.
 - Persistência local em SQLite, 9 tabelas, sem consultar rede em nenhuma etapa.
-- Quatro abas (Hoje, Saída, Timer, Revisão), em português, tema claro e alvos de toque de 44 pt ou mais.
+- Cinco abas (Hoje, Saída, Timer, Revisão, Perfil), em português, tema claro e alvos de toque de 44 pt ou mais.
 
-Entregáveis do projeto: app instalado por QR ou APK, EAP, 23 casos de teste manual, slide de 10 min e demo de 10 min sem travar.
+Entregáveis do projeto: app instalado por QR ou APK, EAP, 29 cenários de teste manual, slide de 10 min e demo de 10 min sem travar.
 
 8. ESCOPO DO PRODUTO — NÃO TERÁ
 
@@ -89,8 +89,7 @@ Risco 4: Faltar arquivo na vespera. Chance baixa, efeito alto. O que fazer: chec
 
 11. QUEM FAZ O QUE
 
-Mateus: Saida + Timer + SQLite + arquitetura.
-Helian: Inbox + Hoje + Revisao + testes + EAP.
+Mateus e Helian: a dupla responsavel pelo app.
 Prof. Sosthenes: orientacao + aceite.
 Banca (3 materias): avalia demo + testes.
 
@@ -133,10 +132,6 @@ Programacao para Dispositivos Moveis I
 _________________________________________
 Prof. [PROFESSOR POO]
 Programacao Orientada a Objetos
-
-_________________________________________
-Prof. [PROFESSOR TOPICOS]
-Topicos Avancados em ADS
 
 _________________________________________
 Prof. [PROFESSOR AVALIACAO]

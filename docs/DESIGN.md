@@ -79,7 +79,7 @@ ambiente clara. Por isso: fundo claro quente + cards brancos — nunca o inverso
 - **STORY:** o usuário abre o app e vê o dia inteiro: despeja uma ideia sem
   filtro, promove as prioridades que fizerem sentido no dia, conclui, foca em
   blocos do tempo que se ajustar e fecha
-  revisando a semana com carinho. Tudo isso cabe em quatro abas, e a primeira
+  revisando a semana com carinho. Tudo isso cabe em cinco abas, e a primeira
   é o funil completo.
 - **FIRST VIEWPORT:** cada aba abre com faixa colorida (chip de ícone + rótulo
   + título + estado) e, quando há número, três StatCards translúcidos sobre a
@@ -114,7 +114,7 @@ ambiente clara. Por isso: fundo claro quente + cards brancos — nunca o inverso
 offset (0,2) + blur 8 + elevation. `bandColor(accent)`: cor sólida da faixa,
 para pintar o container atrás da área do notch.
 
-## Forma das telas (4 abas, funil em uma tela só)
+## Forma das telas (5 abas, funil em uma tela só)
 
 A decisão do usuário: **Inbox e Hoje viraram uma tela**. O funil inteiro —
 capturar, promover, executar — acontece em uma rolagem, sem pular de aba.

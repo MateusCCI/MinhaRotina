@@ -1,7 +1,7 @@
 # Minha Rotina
 
-App de organização de rotina para adultos com rotina variável — projeto
-integrador do 4º semestre de Análise e Desenvolvimento de Sistemas.
+App de organização de rotina para quem tem dificuldade de lembrar das coisas —
+projeto integrador do 4º semestre de Análise e Desenvolvimento de Sistemas.
 
 A ideia nasceu de um problema comum: a gente anota tudo em papel, no bloco de
 notas e em três ou quatro apps, e no fim esquece o que tinha que levar ao sair
@@ -15,7 +15,7 @@ Se você chegou até aqui e quer saber o que fazer a seguir, leia
 
 ## O que ele faz
 
-Quatro abas, e o dia inteiro acontece na primeira:
+Cinco abas, e o dia inteiro acontece na primeira:
 
 - **Hoje** — o funil completo numa tela só. No topo, até 3 prioridades do dia; no
   meio, o campo de captura com prazo e categoria; embaixo, o inbox despejado.
@@ -29,9 +29,13 @@ Quatro abas, e o dia inteiro acontece na primeira:
   continua em aberto.
 - **Revisão** — dias com inbox zerado, saídas registradas, horário médio de
   saída e um ajuste escrito para a semana seguinte.
+- **Perfil** — a conta em uma aba só: nome, e-mail e foto (ou as iniciais),
+  troca de senha e as duas formas de encerrar sessão — Sair, que mantém tudo,
+  e Excluir conta, que zera o aparelho inteiro com confirmação digitada.
 
-Sem servidor. A conta é um perfil local (e-mail e senha com hash SHA-256 e
-salt), só para separar o uso no mesmo aparelho.
+Sem servidor. A conta é um perfil local com recuperação própria: a senha mora
+no aparelho (e-mail e senha com hash SHA-256 e salt); se você esquecer, a
+pergunta de segurança ou o código de recuperação resolvem, também no aparelho.
 
 ## Como rodar
 
@@ -68,7 +72,7 @@ critério de aceite de cada um.
 App.tsx                    navegação, tema e login
 app/
   auth.tsx                 login e cadastro
-  (tabs)/                  as 4 telas
+  (tabs)/                  as 5 telas
 src/
   components/              ScreenShell, StatCard, RowActions, EditarChecklist,
                            CaptureInput, InboxItem, HojeItem, BlocoConcluido…
@@ -106,7 +110,7 @@ Duas decisões de modelagem que valem explicação:
 | [`docs/DESIGN.md`](docs/DESIGN.md) | Contrato visual: paleta, ícones, componentes |
 | [`docs/TESTES-MANUAIS.md`](docs/TESTES-MANUAIS.md) | 15 cenários de validação manual |
 | [`docs/telas-minha-rotina.md`](docs/telas-minha-rotina.md) | Desenho das telas, primeira versão |
-| [`docs/figura-telas.png`](docs/figura-telas.png) | As 4 telas do app, como aparecem no relatório |
+| [`docs/figura-telas.png`](docs/figura-telas.png) | As telas do app, como aparecem no relatório |
 
 O desenho das telas é o protótipo feito antes do código (M1). O app
 final mudou em dois pontos depois: Inbox e Hoje viraram uma tela só, e a paleta
@@ -114,8 +118,7 @@ virou uma família de cor por aba.
 
 ## Autores
 
-- **Mateus** — telas de Saída e Timer, banco SQLite e arquitetura
-- **Helian** — telas de Inbox, Hoje e Revisão, e os testes
+- **Mateus e Helian**
 - Orientador: Prof. Sosthenes Carlos Ferreira do Nascimento
 
 ## O que ficou para trás
