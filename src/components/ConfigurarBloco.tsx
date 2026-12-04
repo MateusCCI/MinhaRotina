@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, Modal, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { View, Text, Modal, StyleSheet, TouchableOpacity, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { accents, theme } from '../lib/theme';
@@ -9,6 +9,11 @@ const TIMER = accents.timer;
 /** Atalho canônico do método (25 min), então é o padrão do app. */
 export const DURACAO_PADRAO_MIN = 25;
 
+/** Limites do campo digitado: 1 min já conta, 180 min (3 h) é o teto
+ *  sensato — além disso a pessoa deveria estar dividindo em blocos. */
+export const MIN_PADRAO = 1;
+export const MAX_PADRAO = 180;
+
 interface Opcao {
   min: number;
   /** Quando usar — o rótulo sozinho não ajuda quem não sabe escolher. */
@@ -16,11 +21,16 @@ interface Opcao {
 }
 
 /**
- * Presets em vez de campo numérico. Campo numérico = digitar = barreira de
- * execução, e a lista de durações possíveis é infinita: escolher entre 5
- * opções fechadas e descritas é o que reduz a carga de decisão de quem tem
- * TDAH. O de 5 minutos existe de propósito — tempo curto é o ponto de
- * entrada mais viável para iniciantes, não um caso extremo.
+ * Presets primeiro, campo digitado por último. A regra original era só
+ * presets — "campo numérico = digitar = barreira de execução" — e ela
+ * continua valendo como padrão: os 4 atalhos vêm antes e cobrem a maioria
+ * dos casos com um toque. O de 5 minutos existe de propósito — tempo curto
+ * é o ponto de entrada mais viável, não um caso extremo.
+ *
+ * O campo "Outro…" é a escotilha de escape para quem precisa de um tempo
+ * fora da lista (30, 50, 90…). Fica escondido até ser pedido, e a validação
+ * de 1–180 minutos mantém o valor sempre cumprível — um bloco de 600
+ * minutos seria uma promessa que ninguém faz.
  */
 export const OPCOES_BLOCO: Opcao[] = [
   { min: 5, quando: 'Para começar agora, sem grande duração' },
@@ -48,18 +58,51 @@ export default function ConfigurarBloco({
   onSelect,
   onClose,
 }: ConfigurarBlocoProps) {
+  /**
+   * Campo "Outro…": só aparece quando a linha é tocada, e some ao aplicar.
+   * Começa com o valor atual quando ele já é um tempo personalizado —
+   * ajustar 30 para 35 não deveria exigir redigitar o 30.
+   */
+  const [campoAberto, setCampoAberto] = useState(false);
+  const [texto, setTexto] = useState('');
+  const [erro, setErro] = useState('');
+
+  // Tempo fora da lista = a pessoa já aplicou um valor digitado antes.
+  const personalizado = !OPCOES_BLOCO.some(op => op.min === selectedMin);
+
+  const aplicarOutro = useCallback(() => {
+    const min = Number(texto);
+    // `Number('')` dá 0 e `Number('7.')` dá 7: as duas checagens juntas
+    // impedem que lixo vire duração de bloco.
+    if (texto.trim() === '' || !Number.isInteger(min) || min < MIN_PADRAO || min > MAX_PADRAO) {
+      setErro(`Digite um número de ${MIN_PADRAO} a ${MAX_PADRAO}.`);
+      return;
+    }
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    setErro('');
+    setCampoAberto(false);
+    onSelect(min);
+  }, [texto, onSelect]);
+
+  /** Fechar sempre encolhe o campo: reabrir a folha é recomeçar a escolha. */
+  const handleFechar = useCallback(() => {
+    setCampoAberto(false);
+    setErro('');
+    onClose();
+  }, [onClose]);
+
   return (
     <Modal
       visible={visible}
       transparent
       animationType="slide"
-      onRequestClose={onClose}
+      onRequestClose={handleFechar}
       statusBarTranslucent
     >
       <TouchableOpacity
         style={styles.backdrop}
         activeOpacity={1}
-        onPress={onClose}
+        onPress={handleFechar}
         accessibilityLabel="Fechar"
       />
       <View style={styles.sheet}>
@@ -103,7 +146,69 @@ export default function ConfigurarBloco({
           })}
         </View>
 
-        <TouchableOpacity style={styles.fechar} onPress={onClose} accessibilityRole="button">
+        <TouchableOpacity
+          style={[styles.opcao, personalizado && styles.opcaoAtiva]}
+          onPress={() => {
+            setCampoAberto(true);
+            setTexto(personalizado ? String(selectedMin) : texto);
+          }}
+          testID="duracao-outro"
+          accessibilityRole="radio"
+          accessibilityState={{ selected: personalizado }}
+          accessibilityLabel="Outro tempo. Digitar a duração em minutos"
+        >
+          <View style={[styles.min, personalizado && styles.minAtivo]}>
+            <Ionicons
+              name="create-outline"
+              size={18}
+              color={personalizado ? theme.colors.onPrimary : theme.colors.textSecondary}
+            />
+          </View>
+          <View style={styles.opcaoTexto}>
+            <Text style={[styles.opcaoTitulo, personalizado && styles.opcaoTituloAtivo]}>
+              {personalizado ? `${selectedMin} minutos` : 'Outro…'}
+            </Text>
+            <Text style={styles.quando}>Digitar um tempo diferente</Text>
+          </View>
+          {personalizado ? <Ionicons name="checkmark-circle" size={22} color={TIMER.base} /> : null}
+        </TouchableOpacity>
+
+        {campoAberto ? (
+          <View style={styles.campoRow}>
+            <TextInput
+              style={styles.input}
+              value={texto}
+              // Só dígitos entram: letra ou ponto no campo viraria NaN ou
+              // decimal, e duração de bloco é conta de minutos inteiros.
+              onChangeText={t => setTexto(t.replace(/\D/g, ''))}
+              keyboardType="number-pad"
+              maxLength={3}
+              autoFocus
+              placeholder="min"
+              placeholderTextColor={theme.colors.textMuted}
+              returnKeyType="done"
+              onSubmitEditing={aplicarOutro}
+              testID="duracao-campo"
+              accessibilityLabel="Duração em minutos"
+            />
+            <TouchableOpacity
+              style={styles.aplicar}
+              onPress={aplicarOutro}
+              testID="duracao-aplicar"
+              accessibilityRole="button"
+            >
+              <Text style={styles.aplicarText}>Aplicar</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
+
+        {erro ? (
+          <Text style={styles.erro} testID="duracao-erro" accessibilityRole="alert">
+            {erro}
+          </Text>
+        ) : null}
+
+        <TouchableOpacity style={styles.fechar} onPress={handleFechar} accessibilityRole="button">
           <Text style={styles.fecharText}>Pronto</Text>
         </TouchableOpacity>
       </View>
@@ -204,6 +309,40 @@ const styles = StyleSheet.create({
     fontSize: theme.type.footnote,
     color: theme.colors.textSecondary,
     marginTop: 2,
+  },
+  campoRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 10,
+  },
+  input: {
+    flex: 1,
+    minHeight: 48,
+    paddingHorizontal: 14,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.bg,
+    borderWidth: 1,
+    borderColor: TIMER.base,
+    fontSize: theme.type.callout,
+    fontWeight: '700',
+    color: theme.colors.text,
+  },
+  aplicar: {
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    borderRadius: theme.radius.md,
+    backgroundColor: TIMER.base,
+  },
+  aplicarText: {
+    color: theme.colors.onPrimary,
+    fontSize: theme.type.callout,
+    fontWeight: '700',
+  },
+  erro: {
+    fontSize: theme.type.footnote,
+    color: theme.colors.danger,
+    marginTop: 8,
   },
   fechar: {
     marginTop: theme.spacing.lg,

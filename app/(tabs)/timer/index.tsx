@@ -2,6 +2,7 @@ import React, { useState, useCallback, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTimer, formatMs } from '../../../hooks/useTimer';
+import { useAlarme } from '../../../hooks/useAlarme';
 import ScreenShell from '../../../src/components/ScreenShell';
 import ProgressBar from '../../../src/components/ProgressBar';
 import StatCard from '../../../src/components/StatCard';
@@ -45,9 +46,14 @@ export default function TimerScreen() {
   }, []);
 
   /** RF07: o aviso só acontece no fim do bloco, e uma vez só. */
+  const alarme = useAlarme();
+
   const handleComplete = useCallback(() => {
     setBlocoAberto(true);
-  }, []);
+    // O bipe toca junto com a folha: som e aviso são o mesmo evento,
+    // não dois avisos separados.
+    alarme.tocar();
+  }, [alarme]);
 
   const timer = useTimer({
     prefix: 'pomodoro',
@@ -94,10 +100,26 @@ export default function TimerScreen() {
   const handleEscolher = useCallback(
     (id: number) => {
       setBlocoAberto(false);
+      alarme.parar();
       void toggleItem(id).catch(() => notify('Ops', 'Não consegui atualizar o item. Tente de novo.'));
     },
-    [toggleItem],
+    [alarme, toggleItem],
   );
+
+  /** Fechar a folha silencia o alarme: o som existe para chamar atenção,
+   *  e a pessoa já reagiu ao fechar. */
+  const handleFecharBloco = useCallback(() => {
+    setBlocoAberto(false);
+    alarme.parar();
+  }, [alarme]);
+
+  /** Zerar também silencia — ninguém deve ouvir alarme de um bloco que
+   *  acabou de ser descartado. */
+  const handleZerar = useCallback(() => {
+    setBlocoAberto(false);
+    alarme.parar();
+    void timer.reset();
+  }, [alarme, timer]);
 
   const hint = !timer.running && progress === 0
     ? 'Aperte começar e foque em uma coisa só'
@@ -176,7 +198,7 @@ export default function TimerScreen() {
           )}
           <TouchableOpacity
             style={styles.btnReset}
-            onPress={timer.reset}
+            onPress={handleZerar}
             testID="timer-zerar"
             accessibilityLabel="Zerar timer"
           >
@@ -208,7 +230,7 @@ export default function TimerScreen() {
         pct={dayPct}
         proximas={proximas}
         onEscolher={handleEscolher}
-        onClose={() => setBlocoAberto(false)}
+        onClose={handleFecharBloco}
       />
 
       <ConfigurarBloco

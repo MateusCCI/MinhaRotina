@@ -130,7 +130,6 @@ class DatabaseSingleton {
            AND inbox_id NOT IN (SELECT id FROM inbox_items)`
       );
       await this.seedSaidaItems();
-      console.log(`[S1][TRACE:${traceId}] Tabelas criadas com sucesso`);
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao criar tabelas:`, error);
       throw error;
@@ -158,7 +157,6 @@ class DatabaseSingleton {
   private async ensureColumn(table: string, column: string, definition: string): Promise<void> {
     try {
       await this.db!.runAsync(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
-      console.log(`Coluna adicionada: ${table}.${column}`);
     } catch (error) {
       if (error instanceof Error && error.message.includes('duplicate column')) {
         return;
@@ -189,7 +187,6 @@ class DatabaseSingleton {
           [inicioHoje]
         );
       });
-      console.log(`[S1][TRACE:${traceId}] Reset diário do Hoje concluído`);
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro no reset diário:`, error);
       throw error;
@@ -207,7 +204,6 @@ class DatabaseSingleton {
         ...row,
         checked: row.checked === 1 || row.checked === true,
       }));
-      console.log(`[S1][TRACE:${traceId}] Saída: ${normalized.length} itens`);
       return normalized;
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao buscar itens de saída:`, error);
@@ -229,7 +225,6 @@ class DatabaseSingleton {
          WHERE id = ?`,
         [newChecked, newChecked, id]
       );
-      console.log(`[S1][TRACE:${traceId}] Saída toggled: id=${id}, checked=${newChecked === 1}`);
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao toggle item de saída:`, error);
       throw error;
@@ -246,7 +241,6 @@ class DatabaseSingleton {
         'INSERT INTO saida_items (content, position) VALUES (?, ?)',
         [content.trim(), (row?.m ?? -1) + 1]
       );
-      console.log(`[S1][TRACE:${traceId}] Item de saída criado: id=${result.lastInsertRowId}`);
       return result.lastInsertRowId as number;
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao criar item de saída:`, error);
@@ -261,7 +255,6 @@ class DatabaseSingleton {
         'UPDATE saida_items SET content = ? WHERE id = ?',
         [content.trim(), id]
       );
-      console.log(`[S1][TRACE:${traceId}] Item de saída editado: id=${id}`);
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao editar item de saída:`, error);
       throw error;
@@ -272,7 +265,6 @@ class DatabaseSingleton {
     const traceId = this.generateTraceId();
     try {
       await this.db!.runAsync('DELETE FROM saida_items WHERE id = ?', [id]);
-      console.log(`[S1][TRACE:${traceId}] Item de saída excluído: id=${id}`);
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao excluir item de saída:`, error);
       throw error;
@@ -283,7 +275,6 @@ class DatabaseSingleton {
     const traceId = this.generateTraceId();
     try {
       await this.db!.runAsync('INSERT INTO saida_log DEFAULT VALUES');
-      console.log(`[S1][TRACE:${traceId}] Saída registrada`);
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao registrar saída:`, error);
       throw error;
@@ -299,7 +290,6 @@ class DatabaseSingleton {
          ORDER BY saiu_at DESC`,
         [utcDayStart(), utcDayStart(1)]
       );
-      console.log(`[S1][TRACE:${traceId}] Saídas hoje: ${result.length}`);
       return result.map(r => r.saiu_at);
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao buscar saídas de hoje:`, error);
@@ -312,7 +302,6 @@ class DatabaseSingleton {
     const traceId = this.generateTraceId();
     try {
       await this.db!.runAsync('INSERT INTO events (type) VALUES (?)', [type]);
-      console.log(`[S1][TRACE:${traceId}] Evento registrado: ${type}`);
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao registrar evento:`, error);
       throw error;
@@ -324,7 +313,6 @@ class DatabaseSingleton {
     const traceId = this.generateTraceId();
     try {
       await this.db!.runAsync('INSERT INTO ajustes_semanais (texto) VALUES (?)', [texto]);
-      console.log(`[S1][TRACE:${traceId}] Ajuste semanal salvo`);
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao salvar ajuste:`, error);
       throw error;
@@ -337,7 +325,6 @@ class DatabaseSingleton {
       const result = await this.db!.getAllAsync<{ id: number; texto: string; created_at: string }>(
         'SELECT * FROM ajustes_semanais ORDER BY created_at DESC LIMIT 3'
       );
-      console.log(`[S1][TRACE:${traceId}] Ajustes recentes: ${result.length}`);
       return result;
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao buscar ajustes:`, error);
@@ -376,7 +363,6 @@ class DatabaseSingleton {
       }
 
       const stats = { inboxZerado: zerado?.n ?? 0, totalSaidas: saidas?.n ?? 0, mediaSaida };
-      console.log(`[S1][TRACE:${traceId}] Estatísticas semanais:`, stats);
       return stats;
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao calcular estatísticas:`, error);
@@ -396,7 +382,6 @@ class DatabaseSingleton {
         `SELECT * FROM inbox_items
          ORDER BY due_date IS NULL ASC, due_date ASC, created_at DESC`
       );
-      console.log(`[S1][TRACE:${traceId}] Inbox: ${result.length} itens`);
       return result;
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao buscar inbox:`, error);
@@ -411,7 +396,6 @@ class DatabaseSingleton {
         'INSERT INTO inbox_items (content, due_date, category) VALUES (?, ?, ?)',
         [content, dueDate ?? null, category ?? null]
       );
-      console.log(`[S1][TRACE:${traceId}] Item inserido: id=${result.lastInsertRowId}`);
       return result.lastInsertRowId as number;
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao inserir item:`, error);
@@ -423,7 +407,6 @@ class DatabaseSingleton {
     const traceId = this.generateTraceId();
     try {
       await this.db!.runAsync('DELETE FROM inbox_items WHERE id = ?', [id]);
-      console.log(`[S1][TRACE:${traceId}] Item deletado: id=${id}`);
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao deletar item:`, error);
       throw error;
@@ -437,7 +420,6 @@ class DatabaseSingleton {
         'UPDATE inbox_items SET content = ?, due_date = ?, category = ? WHERE id = ?',
         [content, dueDate ?? null, category ?? null, id]
       );
-      console.log(`[S1][TRACE:${traceId}] Item editado: id=${id}`);
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao editar item:`, error);
       throw error;
@@ -459,7 +441,6 @@ class DatabaseSingleton {
         ...row,
         checked: row.checked === 1 || row.checked === true,
       }));
-      console.log(`[S1][TRACE:${traceId}] Hoje: ${normalized.length} itens`);
       return normalized;
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao buscar hoje:`, error);
@@ -496,12 +477,10 @@ class DatabaseSingleton {
         'INSERT INTO hoje_items (inbox_id, content, due_date, category) VALUES (?, ?, ?, ?)',
         [inboxId, source.content, source.due_date ?? null, source.category ?? null]
       );
-      console.log(`[S1][TRACE:${traceId}] Item promovido: id=${result.lastInsertRowId}`);
       return result.lastInsertRowId as number;
     } catch (error) {
       if (error instanceof Error && error.name === 'LimiteDeFoco') {
         // Comportamento esperado: registrar em info, não como erro.
-        console.log(`[S1][TRACE:${traceId}] Limite de foco: ${LIMITE_FOCO_DIA} prioridades já abertas`);
       } else {
         console.error(`[S1][TRACE:${traceId}] Erro ao promover item:`, error);
       }
@@ -513,7 +492,6 @@ class DatabaseSingleton {
     const traceId = this.generateTraceId();
     try {
       await this.db!.runAsync('DELETE FROM hoje_items WHERE id = ?', [id]);
-      console.log(`[S1][TRACE:${traceId}] Item removido do hoje: id=${id}`);
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao remover do hoje:`, error);
       throw error;
@@ -537,7 +515,6 @@ class DatabaseSingleton {
           id,
         ]);
       });
-      console.log(`[S1][TRACE:${traceId}] Checkbox toggled: id=${id}`);
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao toggle checkbox:`, error);
       throw error;
@@ -612,7 +589,6 @@ class DatabaseSingleton {
            started_at = excluded.started_at`,
         [prefix, day, Math.floor(elapsedMs), running ? 1 : 0, startedAt ?? null]
       );
-      console.log(`[S1][TRACE:${traceId}] Timer salvo: ${prefix}`);
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao salvar timer:`, error);
       throw error;
@@ -623,7 +599,6 @@ class DatabaseSingleton {
     const traceId = this.generateTraceId();
     try {
       await this.db!.runAsync('DELETE FROM timer_state WHERE prefix = ?', [prefix]);
-      console.log(`[S1][TRACE:${traceId}] Timer zerado: ${prefix}`);
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao zerar timer:`, error);
       throw error;
@@ -653,7 +628,6 @@ class DatabaseSingleton {
          ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
         [key, value]
       );
-      console.log(`[S1][TRACE:${traceId}] Preferência salva: ${key}`);
     } catch (error) {
       console.error(`[S1][TRACE:${traceId}] Erro ao salvar preferência ${key}:`, error);
       throw error;
