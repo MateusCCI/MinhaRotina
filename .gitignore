@@ -38,6 +38,10 @@ yarn-error.*
 # .bak, nao em .docx, entao a regra acima nao pegava e ele vazou
 # para o repositorio.
 *.bak
+# Os backups mais novos ganham sufixo DEPOIS do .bak (ex.:
+# PI.docx.bak-antes-abnt-20261126) — o `*.bak` acima nao pegava
+# esses e eles sujavam o status a cada trabalho.
+*.bak-*
 # Arquivos temporarios do LibreOffice ao editar .docx
 .~lock.*
 
@@ -60,3 +64,21 @@ yarn-error.*
 # Notas de sessao e estado automatico nao vao ao repositorio
 tasks/
 docs/sessions/
+
+# --- Material local, fora do repositorio (adicionado em 04/12/2026) ---
+# Decks e previas geradas pelas ferramentas de slides: artefatos de
+# entrega, nao codigo — mesmo tratamento dado aos .docx acima.
+docs/slides/
+docs/prev-slides/
+docs/img-slides/
+# Cache do Python das ferramentas que rodam em docs/
+__pycache__/
+# Lixeiras locais (material descartado, nao precisa de versionamento)
+docs/LIXEIRA/
+docs/telas/LIXEIRA/
+# Binarios de entrega academica
+*.pptx
+*.pdf
+# Foto avulsa e imagem solta, sem uso no projeto
+docs/20261111_215525.jpg
+docs/transparente sem golpe.png
